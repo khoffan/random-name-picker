@@ -96,7 +96,7 @@ body {
   position: relative;
   flex: 1 0 auto;
   padding: clamp(40px, 6vh, 72px) max($page-gutter, env(safe-area-inset-right))
-    clamp(120px, 17vh, 170px) max($page-gutter, env(safe-area-inset-left));
+    clamp(104px, 11.5vh, 118px) max($page-gutter, env(safe-area-inset-left));
   // Waves, then sun rays (as in the seal) fading into the page color
   background:
     url(@images/waves.svg) bottom center repeat-x,
@@ -132,8 +132,4 @@ body {
   color: $color-blue-light;
   font-size: 0.8125rem;
   text-align: center;
-
-  a {
-    color: $color-yellow-light;
-  }
 }

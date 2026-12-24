@@ -5,6 +5,7 @@ import SoundEffects from '@js/SoundEffects';
 // Initialize slot machine
 (() => {
   const drawButton = document.getElementById('draw-button') as HTMLButtonElement | null;
+  const resetButton = document.getElementById('reset-button') as HTMLButtonElement | null;
   const fullscreenButton = document.getElementById('fullscreen-button') as HTMLButtonElement | null;
   const settingsButton = document.getElementById('settings-button') as HTMLButtonElement | null;
   const settingsWrapper = document.getElementById('settings') as HTMLDivElement | null;
@@ -21,6 +22,7 @@ import SoundEffects from '@js/SoundEffects';
   // Graceful exit if necessary elements are not found
   if (!(
     drawButton
+    && resetButton
     && fullscreenButton
     && settingsButton
     && settingsWrapper
@@ -84,6 +86,7 @@ import SoundEffects from '@js/SoundEffects';
   const onSpinStart = () => {
     stopWinningAnimation();
     drawButton.disabled = true;
+    resetButton.disabled = true;
     settingsButton.disabled = true;
     drawStatus.textContent = 'กำลังสุ่มรายชื่อ';
     drawButton.textContent = 'กำลังสุ่ม';
@@ -100,6 +103,9 @@ import SoundEffects from '@js/SoundEffects';
     drawButton.textContent = 'สุ่มคนต่อไป';
     await soundEffects.win();
     drawButton.disabled = false;
+    resetButton.disabled = false;
+    // eslint-disable-next-line no-use-before-define
+    resetButton.hidden = !slot.hasRemovedNames;
     settingsButton.disabled = false;
   };
 
@@ -109,6 +115,7 @@ import SoundEffects from '@js/SoundEffects';
     // eslint-disable-next-line no-use-before-define
     drawStatus.textContent = `รายชื่อทั้งหมด ${slot.names.length} คน`;
     drawButton.textContent = 'เริ่มสุ่ม';
+    resetButton.hidden = true;
   };
 
   /** Slot instance */
@@ -144,6 +151,15 @@ import SoundEffects from '@js/SoundEffects';
     slot.spin();
   });
 
+  // Click handler for "Reset" button
+  resetButton.addEventListener('click', () => {
+    // eslint-disable-next-line no-alert
+    if (window.confirm('นำชื่อผู้โชคดีที่ถูกตัดออกกลับมาทั้งหมดหรือไม่')) {
+      slot.resetNames();
+      drawButton.focus();
+    }
+  });
+
   // Hide fullscreen button when it is not supported
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore - for older browsers support
@@ -168,9 +184,11 @@ import SoundEffects from '@js/SoundEffects';
 
   // Click handler for "Save" button for setting page
   settingsSaveButton.addEventListener('click', () => {
-    slot.names = nameListTextArea.value
-      ? nameListTextArea.value.split(/\n/).filter((name) => Boolean(name.trim()))
-      : [];
+    const names = nameListTextArea.value.split(/\n/).filter((name) => Boolean(name.trim()));
+    // Keep removed winners resettable when only other settings are changed
+    if (names.join('\n') !== slot.names.join('\n')) {
+      slot.names = names;
+    }
     slot.shouldRemoveWinnerFromNameList = removeNameFromListCheckbox.checked;
     soundEffects.mute = !enableSoundCheckbox.checked;
     onSettingsClose();
