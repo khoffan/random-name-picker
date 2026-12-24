@@ -28,6 +28,9 @@ interface Winner {
   const enableSoundCheckbox = document.getElementById('enable-sound') as HTMLInputElement | null;
 
   const namesClearButton = document.getElementById('names-clear') as HTMLButtonElement | null;
+  const winnersSection = document.getElementById('winners') as HTMLElement | null;
+  const winnersTitle = document.getElementById('winners-title') as HTMLHeadingElement | null;
+  const winnersItems = document.getElementById('winners-items') as HTMLOListElement | null;
   const reportButton = document.getElementById('report-button') as HTMLButtonElement | null;
   const reportWrapper = document.getElementById('report') as HTMLDivElement | null;
   const reportSummary = document.getElementById('report-summary') as HTMLParagraphElement | null;
@@ -57,6 +60,9 @@ interface Winner {
     && removeNameFromListCheckbox
     && enableSoundCheckbox
     && namesClearButton
+    && winnersSection
+    && winnersTitle
+    && winnersItems
     && reportButton
     && reportWrapper
     && reportSummary
@@ -146,9 +152,25 @@ interface Winner {
     }
   };
 
+  /** Shows the winners next to the slot, latest first */
+  const renderWinners = () => {
+    winnersSection.hidden = !winners.length;
+    winnersTitle.textContent = `ผู้โชคดีที่สุ่มแล้ว ${winners.length} คน`;
+    winnersItems.textContent = '';
+    winners.forEach(({ name }, index) => {
+      const item = document.createElement('li');
+      const order = document.createElement('span');
+      order.textContent = String(index + 1);
+      item.append(order, name);
+      winnersItems.prepend(item);
+    });
+    winnersItems.scrollTop = 0;
+  };
+
   /**  Functions to be trigger after spinning */
   const onSpinEnd = async (winner: string) => {
     winners.push({ name: winner, time: Date.now() });
+    renderWinners();
     saveState();
     confettiAnimation();
     luckyDraw.classList.add('is-won');
@@ -192,6 +214,7 @@ interface Winner {
       slot.shouldRemoveWinnerFromNameList = state.removeWinner;
       soundEffects.mute = state.mute;
       winners = state.winners ?? [];
+      renderWinners();
       resetButton.hidden = !slot.hasRemovedNames;
     } catch (error) {
       console.error('Unable to restore the draw.', error);
@@ -417,6 +440,7 @@ interface Winner {
     // eslint-disable-next-line no-alert
     if (window.confirm('ล้างรายงานผู้โชคดีทั้งหมดหรือไม่ เมื่อล้างแล้วจะกู้คืนไม่ได้')) {
       winners = [];
+      renderWinners();
       saveState();
       renderReport();
     }

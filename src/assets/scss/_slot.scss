@@ -185,6 +185,75 @@
   }
 }
 
+.winners {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 31.25rem;
+  margin-top: 1.5rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: $color-yellow;
+  }
+
+  &__items {
+    max-height: 18rem;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+    scrollbar-color: $color-blue-light transparent;
+
+    li {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba($color-white, 0.2);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    // Latest winner
+    li:first-child {
+      border-radius: 0.5rem;
+      background-color: $color-yellow;
+      color: $color-navy-dark;
+      font-weight: 700;
+    }
+
+    span {
+      flex: none;
+      min-width: 1.75rem;
+    }
+  }
+
+  // Use the empty space on the left of the slot, above the waves
+  @media only screen and (min-width: $screen-xxl) {
+    position: absolute;
+    top: 2.5rem;
+    bottom: 10rem;
+    left: 2rem;
+    width: calc(50% - 31.25rem - 4.5rem);
+    max-width: 24rem;
+    margin: 0;
+
+    &__items {
+      max-height: none;
+    }
+  }
+}
+
 .settings {
   position: fixed;
   z-index: $z-index-settings;
