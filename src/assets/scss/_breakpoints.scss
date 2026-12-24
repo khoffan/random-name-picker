@@ -9,9 +9,6 @@ $screen-xxl: 1600px;
 $mobile: 'only screen and (max-width: #{$screen-sm - 1})';
 $tablet: 'only screen and (min-width: #{$screen-sm}) and (max-width: #{$screen-md - 1})';
 $desktop: 'only screen and (min-width: #{$screen-md})';
-// No min-width: $scale-factors lists these widest first, so narrower queries override them
-$small-desktop: '(max-width: #{$screen-xl - 1})';
-$medium-desktop: '(max-width: #{$screen-xxl - 1})';
 $tablet-desktop: 'only screen and (min-width: #{$screen-sm})';
 $mobile-tablet: 'only screen and (max-width: #{$screen-md - 1})';
 

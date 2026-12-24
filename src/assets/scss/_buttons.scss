@@ -1,89 +1,80 @@
 .solid-button {
-  display: inline-block;
-  border: none;
   appearance: none;
-  @include shadow('large');
-  border-radius: 0.625rem;
-  background-color: $color-button-default-background;
-  color: $color-button-text;
-  padding: 1rem 0.625rem;
-  font-size: 1.75rem;
-  line-height: 1.75rem;
-  font-weight: 700;
+  border: none;
+  border-radius: 0.5rem;
+  min-height: 3.375rem;
+  padding: 0.5rem 1rem;
+  background-color: $color-yellow;
+  color: $color-navy-dark;
   font-family: inherit;
-  text-decoration: none;
-  text-align: center;
-  white-space: nowrap;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
-  outline: none;
 
   &:hover {
-    background-color: $color-button-default-hover-background;
+    background-color: $color-yellow-light;
   }
 
   &:disabled {
+    background-color: $color-disabled;
     cursor: not-allowed;
-
-    &:hover {
-      background-color: $color-button-default-background;
-    }
   }
 }
 
-.solid-button--danger {
-  background-color: $color-button-danger-background;
-  color: $color-button-text;
+.solid-button--primary {
+  background-color: $color-navy;
+  color: $color-white;
 
   &:hover {
-    background-color: $color-button-danger-hover-background;
+    background-color: $color-navy-dark;
   }
+}
 
-  &:disabled {
-    cursor: not-allowed;
+.solid-button--outline {
+  border: 1px solid $color-border;
+  background-color: $color-white;
+  color: $color-navy;
 
-    &:hover {
-      background-color: $color-button-danger-background;
-    }
+  &:hover {
+    background-color: $color-blue-pale;
   }
 }
 
 .icon-button {
-  cursor: pointer;
-  background-color: transparent;
-  outline: none;
-  border: 0;
-  box-shadow: none;
   appearance: none;
-  border-radius: 0;
-  color: $color-link;
-  display: inline-block;
-  text-decoration: none;
-  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
-  font-family: inherit;
-  font-size: 2.5rem;
-  line-height: 1em;
-  text-align: center;
+  border: 0;
+  border-radius: 50%;
+  background-color: $color-blue-pale;
+  color: $color-navy;
+  cursor: pointer;
 
   > svg {
-    width: 1em;
-    height: 1em;
-    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   &:hover {
-    color: $color-link-hover;
+    background-color: $color-blue-light;
   }
 
   &:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
-
-    &:hover {
-      color: $color-link-hover;
-    }
   }
 }
 
-.icon-button--small {
-  font-size: 1.5rem;
+.icon-button--primary {
+  background-color: $color-navy;
+  color: $color-white;
+
+  &:hover {
+    background-color: $color-navy-dark;
+  }
 }

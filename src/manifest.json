@@ -1,11 +1,11 @@
 {
-  "name": "Random Name Picker for Lucky Draw",
-  "short_name": "Random Name Picker",
-  "description": "Simple HTML5 random name picker for picking lucky draw winner using Web Animations API",
+  "name": "สุ่มรายชื่อผู้โชคดี อบจ.สตูล",
+  "short_name": "สุ่มรายชื่อ",
+  "description": "ระบบสุ่มรายชื่อผู้โชคดี องค์การบริหารส่วนจังหวัดสตูล",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f20c49",
-  "theme_color": "#f20c49",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
   "icons": [
     {
       "src": "assets/images/touch-icons/apple-touch-icon-72x72.png",

@@ -1,233 +1,197 @@
-#lucky-draw {
-  width: 100%;
-  text-align: center;
-  position: relative;
-  z-index: $z-index-lucky-draw; // make sure contents are on top of confetting
-}
-
 .title {
-  height: auto;
-  max-width: $title-width;
-  width: 100%;
-  margin: $title-margin-top 0 $title-margin-bottom 0;
   position: relative;
-  z-index: $z-index-title; // make sure title on top of sunburst
-  color: $color-title-border;
-  display: inline-block;
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
 
-  @each $media-query, $factor in $scale-factors {
-    @media #{$media-query} {
-      max-width: $title-width * $factor;
-      margin: $title-margin-top 0 $title-margin-bottom * $factor 0;
-    }
-  }
-
-  svg {
-    width: 100%;
-    height: auto;
-    display: block;
+  span {
+    color: $color-yellow;
   }
 }
 
-.control-group {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-
-  // Fixing the notch issue on iOS when using "viewport-fit=cover"
-  --safe-area-inset-right: 0px;
-
-  // Older iOS versions
-  @supports (top: constant(safe-area-inset-top)) {
-    --safe-area-inset-right: constant(safe-area-inset-right);
-  }
-
-  @supports (top: env(safe-area-inset-top)) {
-    --safe-area-inset-right: env(safe-area-inset-right);
-  }
-
-  @supports (padding: unquote('max(0px)')) {
-    right: unquote('max(1rem, var(--safe-area-inset-right))');
-  }
-
-  .icon-button {
-    margin: 0 0 0 1.5rem;
-  }
+.status {
+  position: relative;
+  margin: 0.25rem 0 0;
+  font-size: clamp(17px, 1.6vw, 22px);
+  color: $color-blue-light;
+  text-align: center;
 }
 
 .slot {
+  --reel-item-height: clamp(60px, 6.7vw, 96px);
+
   position: relative;
+  width: 100%;
+  max-width: 62.5rem;
+  margin: clamp(32px, 5vh, 48px) 0 clamp(36px, 5.5vh, 52px);
 
-  &__outer {
-    width: $slot-width;
-    height: $slot-height;
-    padding: $slot-border-width;
-    margin: 0 auto;
-    border-radius: $slot-border-radius;
-    @include shadow('large');
-    background: $color-slot-background url(@images/light-blubs.svg);
-    position: relative;
-    z-index: $z-index-slot; // make sure slot is on top of sunburst
-  }
-
-  &__inner {
-    background-color: $color-slot-inner-background;
-    width: 100%;
-    height: 100%;
-    border-radius: $slot-border-radius;
-    position: relative;
-    overflow: hidden;
-    padding: $slot-inner-padding;
-  }
-
-  &__shadow {
-    background: linear-gradient(
-      180deg,
-      rgba($color-white, 0.1) 0.13%,
-      rgba($color-black, 0.1) 100%
-    );
-    height: 5.625rem;
-    width: 100%;
+  // Yellow corner brackets
+  &::before,
+  &::after {
+    content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    border-bottom-right-radius: $slot-border-radius;
-    border-bottom-left-radius: $slot-border-radius;
+    width: 6rem;
+    height: 6rem;
+    border: 0 solid $color-yellow;
   }
 
-  @each $media-query, $factor in $scale-factors {
-    @media #{$media-query} {
-      width: $slot-width * $factor;
-      height: $slot-height * $factor;
-      margin: 0 auto;
+  &::before {
+    top: -0.75rem;
+    left: -0.75rem;
+    border-width: 4px 0 0 4px;
+    border-top-left-radius: 1.5rem;
+  }
 
-      &__outer {
-        transform: scale($factor);
-        transform-origin: top left;
-      }
+  &::after {
+    right: -0.75rem;
+    bottom: -0.75rem;
+    border-width: 0 4px 4px 0;
+    border-bottom-right-radius: 1.5rem;
+  }
+
+  // Three rows tall, the picked name is in the middle one
+  &__window {
+    position: relative;
+    z-index: 1;
+    height: calc(var(--reel-item-height) * 3);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: linear-gradient($color-blue-pale, $color-blue-pale) center /
+      100% var(--reel-item-height) no-repeat $color-white;
+
+    // Fade the names above and below
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      left: 0;
+      width: 100%;
+      height: var(--reel-item-height);
+      background-color: rgba($color-white, 0.6);
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      bottom: 0;
     }
   }
+}
+
+.is-won .slot__window {
+  background-image: linear-gradient($color-yellow, $color-yellow);
 }
 
 .reel {
-  width: 100%;
+  position: relative;
+  margin-top: var(--reel-item-height);
 
-  > div {
-    height: $reel-item-height;
-    font-size: 3.75rem;
-    font-weight: bold;
+  > div,
+  &::before,
+  &::after {
+    box-sizing: border-box;
+    height: var(--reel-item-height);
+    padding: 0 1.25rem;
+    font-size: clamp(22px, 3.8vw, 56px);
+    font-weight: 700;
+    line-height: var(--reel-item-height);
     text-align: center;
-    line-height: $reel-item-height;
-    color: $color-slot-text;
+    color: $color-navy-dark;
+    white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    white-space: nowrap;
+
+    // Long names take two lines on phones
+    @media #{$mobile} {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.3;
+      white-space: normal;
+    }
+  }
+
+  > div {
     /* enable gpu accelaration to fix iOS flicker issue */
     transform: translate3d(0, 0, 0);
   }
+
+  // Neighbours of the picked name, set by Slot.ts
+  &::before,
+  &::after {
+    position: absolute;
+    left: 0;
+    width: 100%;
+  }
+
+  &::before {
+    content: attr(data-previous);
+    bottom: 100%;
+  }
+
+  &::after {
+    content: attr(data-next);
+    top: 100%;
+  }
+
+  &:empty::before {
+    content: 'ยังไม่มีรายชื่อ';
+    top: 0;
+    bottom: auto;
+  }
 }
 
-#draw-button {
-  width: $draw-button-width;
-  max-width: 100%;
-  margin: $draw-button-margin-top 0 0;
+.draw-button {
   position: relative;
-  z-index: $z-index-draw-button; // make sure draw button on top of sunburst
-
-  @each $media-query, $factor in $scale-factors {
-    @media #{$media-query} {
-      width: $draw-button-width * $factor;
-      margin: $draw-button-margin-top * $factor 0 0;
-      font-size: max((1.75rem * $factor), 1rem);
-      line-height: max((1.75rem * $factor), 1rem);
-      padding: 1rem * $factor 0.625rem * $factor;
-      border-radius: 0.625rem * $factor;
-      @include shadow('large', $factor);
-    }
-  }
+  min-width: min(320px, 100%);
+  min-height: 4.25rem;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
 }
 
 .settings {
   position: fixed;
-  z-index: $z-index-settings - 1;
-  background-color: $color-settings-mask;
-  content: ' ';
+  z-index: $z-index-settings;
   top: 0;
   right: 0;
-  height: 100%;
   width: 100%;
+  height: 100%;
+  background-color: $color-settings-mask;
   display: none;
 
   &__panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: $z-index-settings;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
+    gap: 1.5rem;
     width: 100%;
-    max-width: $setting-panel-max-width;
-    padding: 3.125rem 3.125rem 0 3.125rem;
+    max-width: 31.25rem;
+    height: 100%;
+    margin-left: auto;
+    padding: clamp(24px, 5vw, 40px);
     overflow: auto;
-    -webkit-overflow-scrolling: auto;
+    background-color: $color-white;
+    color: $color-text;
 
-    // Worksround for firefox overflow padding bottom issue
-    // https://bugzilla.mozilla.org/show_bug.cgi?id=748518
-    &__group:last-child {
-      padding-bottom: 3.125rem;
+    .solid-button {
+      flex: none;
     }
 
-    @media #{$mobile} {
-      padding: 10% 10% 0 10%;
-
-      &__group:last-child {
-        padding-bottom: 10%;
-      }
+    #settings-close {
+      margin-top: -0.75rem;
     }
   }
 
   &__title {
-    margin: 0 0 1.875rem 0;
-    font-size: 2rem;
-    font-weight: bold;
-  }
-
-  #settings-save,
-  #settings-close {
-    margin: 1.875rem 0 0 0;
-    display: block;
-    width: 100%;
-  }
-}
-
-.settings__panel {
-  background-color: $color-settings-background;
-  color: $color-text-light;
-}
-
-// Winning effects
-.sunburst {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: -50vh 0 0 -50vw;
-  width: 100vw;
-  height: 100vh;
-  display: none;
-  z-index: $z-index-sunburst;
-  pointer-events: none;
-  overflow: hidden;
-
-  > img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    margin: -50vmin 0 0 -50vmin;
-    width: 100vmin;
-    height: auto;
-    animation: rotate 10s infinite linear;
+    margin: 0;
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: $color-navy;
   }
 }
 

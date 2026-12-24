@@ -1,0 +1,17 @@
+#settings.settings
+  #settings-panel.settings__panel
+    h2.settings__title ตั้งค่า
+    .input-group.input-group--grow
+      label.input-label(for="name-list") รายชื่อ
+      textarea.input-field(placeholder="พิมพ์หรือวางรายชื่อ บรรทัดละ 1 ชื่อ" id="name-list")
+
+    div
+      label.input-group.input-group--2-column
+        | นำผู้โชคดีออกจากรายชื่อ
+        input.switch(type="checkbox" checked="true" id="remove-from-list")
+      label.input-group.input-group--2-column
+        | เปิดเสียงประกอบ
+        input.switch(type="checkbox" checked="true" id="enable-sound")
+
+    button#settings-save.solid-button.solid-button--primary(type="button") บันทึก
+    button#settings-close.solid-button.solid-button--outline(type="button") ปิดโดยไม่บันทึก

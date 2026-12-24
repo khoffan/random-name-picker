@@ -19,8 +19,8 @@ export default class Slot {
   /** List of names to draw from */
   private nameList: string[];
 
-  /** Whether there is a previous winner element displayed in reel */
-  private havePreviousWinner: boolean;
+  /** Whether there is already a name (first of the list, or previous winner) displayed in reel */
+  private haveDisplayedName: boolean;
 
   /** Container that hold the reel items */
   private reelContainer: HTMLElement | null;
@@ -62,7 +62,7 @@ export default class Slot {
     }: SlotConfigurations
   ) {
     this.nameList = [];
-    this.havePreviousWinner = false;
+    this.haveDisplayedName = false;
     this.reelContainer = document.querySelector(reelContainerSelector);
     this.maxReelItems = maxReelItems;
     this.shouldRemoveWinner = removeWinner;
@@ -76,9 +76,8 @@ export default class Slot {
         { transform: 'none', filter: 'blur(0)' },
         { filter: 'blur(1px)', offset: 0.5 },
         // Here we transform the reel to move up and stop at the top of last item
-        // "(Number of item - 1) * height of reel item" of wheel is the amount of pixel to move up
-        // 7.5rem * 16 = 120px, which equals to reel item height
-        { transform: `translateY(-${(this.maxReelItems - 1) * (7.5 * 16)}px)`, filter: 'blur(0)' }
+        // The reel always holds maxReelItems items of equal height while spinning
+        { transform: `translateY(-${((this.maxReelItems - 1) / this.maxReelItems) * 100}%)`, filter: 'blur(0)' }
       ],
       {
         duration: this.maxReelItems * 100, // 100ms for 1 item
@@ -104,7 +103,12 @@ export default class Slot {
     reelItemsToRemove
       .forEach((element) => element.remove());
 
-    this.havePreviousWinner = false;
+    this.haveDisplayedName = names.length > 0;
+
+    if (this.reelContainer && names.length) {
+      this.reelContainer.appendChild(Slot.createReelItem(names[0]));
+    }
+    this.setNeighbours(names.length > 1 ? names[names.length - 1] : '', names[1]);
 
     if (this.onNameListChanged) {
       this.onNameListChanged();
@@ -127,6 +131,19 @@ export default class Slot {
   /** Getter for shouldRemoveWinner */
   get shouldRemoveWinnerFromNameList(): boolean {
     return this.shouldRemoveWinner;
+  }
+
+  /** Creates the element that displays a name inside the reel */
+  private static createReelItem(name: string): HTMLDivElement {
+    const reelItem = document.createElement('div');
+    reelItem.textContent = name;
+    return reelItem;
+  }
+
+  /** Sets the names displayed above the first and below the last reel item */
+  private setNeighbours(previous = '', next = '') {
+    this.reelContainer?.setAttribute('data-previous', previous);
+    this.reelContainer?.setAttribute('data-next', next);
   }
 
   /**
@@ -177,26 +194,26 @@ export default class Slot {
       randomNames = [...randomNames, ...randomNames];
     }
 
-    randomNames = randomNames.slice(0, this.maxReelItems - Number(this.havePreviousWinner));
+    randomNames = randomNames.slice(0, this.maxReelItems - Number(this.haveDisplayedName));
 
     const fragment = document.createDocumentFragment();
 
     randomNames.forEach((name) => {
-      const newReelItem = document.createElement('div');
-      newReelItem.innerHTML = name;
-      fragment.appendChild(newReelItem);
+      fragment.appendChild(Slot.createReelItem(name));
     });
 
     reelContainer.appendChild(fragment);
 
+    const winner = randomNames[randomNames.length - 1];
+    const next = randomNames.find((name) => name !== winner);
+    this.setNeighbours(reelContainer.getAttribute('data-previous') ?? '', next);
+
     console.info('Displayed items: ', randomNames);
-    console.info('Winner: ', randomNames[randomNames.length - 1]);
+    console.info('Winner: ', winner);
 
     // Remove winner form name list if necessary
     if (shouldRemoveWinner) {
-      this.nameList.splice(this.nameList.findIndex(
-        (name) => name === randomNames[randomNames.length - 1]
-      ), 1);
+      this.nameList.splice(this.nameList.indexOf(winner), 1);
     }
 
     console.info('Remaining: ', this.nameList);
@@ -206,7 +223,11 @@ export default class Slot {
       reelAnimation.onfinish = resolve;
     });
 
-    reelAnimation.play();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reelAnimation.play();
+    } else {
+      reelAnimation.finish();
+    }
 
     await animationPromise;
 
@@ -218,7 +239,10 @@ export default class Slot {
       .slice(0, reelContainer.children.length - 1)
       .forEach((element) => element.remove());
 
-    this.havePreviousWinner = true;
+    // Every item is the same name when only one is left, so there is no neighbour to show
+    this.setNeighbours(next && randomNames[randomNames.length - 2], next);
+
+    this.haveDisplayedName = true;
 
     if (this.onSpinEnd) {
       this.onSpinEnd();

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap');
 
 *:not(input, textarea, select) {
   -webkit-user-select: none;
@@ -22,97 +22,118 @@ body {
   height: 100%;
   font-size: 16px;
   line-height: 1.5;
-  font-family: 'Nunito Sans', 微軟正黑體, 'Microsoft JhengHei',
-    'Microsoft JhengHei UI', 'Microsoft YaHei', 'Microsoft YaHei UI',
-    'PingFang TC', 'Lantinghei TC', 'Heiti TC', 'Apple LiGothic', 'PMingLiU',
-    Arial, sans-serif;
+  font-family: 'Google Sans', 'Noto Sans Thai', sans-serif;
 }
 
 #app {
-  background: linear-gradient(
-    240deg,
-    $color-red-step1 0.13%,
-    $color-red-step2 26.19%,
-    $color-red-step3 52.6%,
-    $color-red-step4 79.08%,
-    $color-red-step5 100%
-  );
-  color: $color-text-light;
-  padding: 0 3.125rem;
+  display: flex;
+  flex-direction: column;
   min-height: 100%;
   overflow: hidden;
-  @include flex-center;
+  background-color: $color-navy;
+  color: $color-white;
+}
 
-  @media #{$mobile} {
-    padding: 0 5%;
+:focus-visible {
+  outline: 3px solid $color-yellow;
+  outline-offset: 3px;
+}
+
+// Yellow is not visible on white
+.header,
+.settings {
+  :focus-visible {
+    outline-color: $color-navy;
+  }
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem max($page-gutter, env(safe-area-inset-right)) 0.625rem
+    max($page-gutter, env(safe-area-inset-left));
+  background-color: $color-white;
+  color: $color-text;
+
+  &__brand,
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
-  // Fixing the notch issue on iOS when using "viewport-fit=cover"
-  --safe-area-inset-top: 0px;
-  --safe-area-inset-right: 0px;
-  --safe-area-inset-bottom: 0px;
-  --safe-area-inset-left: 0px;
-
-  // Older iOS versions
-  @supports (top: constant(safe-area-inset-top)) {
-    --safe-area-inset-top: constant(safe-area-inset-top);
-    --safe-area-inset-right: constant(safe-area-inset-right);
-    --safe-area-inset-bottom: constant(safe-area-inset-bottom);
-    --safe-area-inset-left: constant(safe-area-inset-left);
+  &__controls {
+    flex: none;
+    gap: 0.5rem;
   }
 
-  @supports (top: env(safe-area-inset-top)) {
-    --safe-area-inset-top: env(safe-area-inset-top);
-    --safe-area-inset-right: env(safe-area-inset-right);
-    --safe-area-inset-bottom: env(safe-area-inset-bottom);
-    --safe-area-inset-left: env(safe-area-inset-left);
+  &__logo {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
   }
 
-  @supports (padding: unquote('max(0px)')) {
-    padding: 0
-      unquote(
-        'max(3.125rem, var(--safe-area-inset-right)) 0 max(3.125rem, var(--safe-area-inset-left))'
-      );
+  &__name {
+    font-size: clamp(14px, 1.3vw, 18px);
+    font-weight: 600;
+    line-height: 1.4;
+  }
 
-    @media #{$mobile} {
-      padding: 0
-        unquote(
-          'max(5%, var(--safe-area-inset-right)) 0 max(5%, var(--safe-area-inset-left))'
-        );
-    }
+  &__name-en {
+    font-size: clamp(11px, 1vw, 14px);
+    line-height: 1.35;
+    color: $color-text-muted;
   }
 }
 
 .main {
+  --ray-color: #{$color-ray};
+
   @include flex-center;
-  padding: 3.125rem 0;
-  width: 100%;
-  max-width: $screen-xl;
-  flex: 1 1 0;
-  min-height: min-content;
-}
+  position: relative;
+  flex: 1 0 auto;
+  padding: clamp(40px, 6vh, 72px) max($page-gutter, env(safe-area-inset-right))
+    clamp(120px, 17vh, 170px) max($page-gutter, env(safe-area-inset-left));
+  // Waves, then sun rays (as in the seal) fading into the page color
+  background:
+    url(@images/waves.svg) bottom center repeat-x,
+    radial-gradient(
+      circle at 50% 50%,
+      rgba($color-navy, 0) 25%,
+      $color-navy 78%
+    ),
+    repeating-conic-gradient(
+      from -5deg at 50% 50%,
+      var(--ray-color) 0deg 10deg,
+      $color-navy 10deg 20deg
+    );
 
-.footer {
-  width: 100%;
-  padding: 0.3125rem;
-  font-size: 0.75rem;
-  text-align: center;
-  box-sizing: border-box;
-  flex: 0 1 auto;
-}
+  &.is-won {
+    --ray-color: #{$color-ray-win};
+  }
 
-a {
-  color: $color-link;
-  text-decoration: none;
-
-  &:focus,
-  &:hover,
-  &:active {
-    text-decoration: underline;
-    color: $color-link-hover;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2%;
+    right: 3%;
+    width: clamp(38px, 6vw, 86px);
+    height: clamp(80px, 12.7vw, 182px);
+    background: url(@images/kite.svg) center / contain no-repeat;
   }
 }
 
-.align--right {
-  text-align: right;
+.footer {
+  padding: 0.75rem 1.25rem 1rem;
+  background-color: $color-navy-dark;
+  color: $color-blue-light;
+  font-size: 0.8125rem;
+  text-align: center;
+
+  a {
+    color: $color-yellow-light;
+  }
 }

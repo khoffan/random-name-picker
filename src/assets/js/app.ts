@@ -11,7 +11,8 @@ import SoundEffects from '@js/SoundEffects';
   const settingsContent = document.getElementById('settings-panel') as HTMLDivElement | null;
   const settingsSaveButton = document.getElementById('settings-save') as HTMLButtonElement | null;
   const settingsCloseButton = document.getElementById('settings-close') as HTMLButtonElement | null;
-  const sunburstSvg = document.getElementById('sunburst') as HTMLImageElement | null;
+  const luckyDraw = document.getElementById('lucky-draw') as HTMLElement | null;
+  const drawStatus = document.getElementById('draw-status') as HTMLParagraphElement | null;
   const confettiCanvas = document.getElementById('confetti-canvas') as HTMLCanvasElement | null;
   const nameListTextArea = document.getElementById('name-list') as HTMLTextAreaElement | null;
   const removeNameFromListCheckbox = document.getElementById('remove-from-list') as HTMLInputElement | null;
@@ -26,7 +27,8 @@ import SoundEffects from '@js/SoundEffects';
     && settingsContent
     && settingsSaveButton
     && settingsCloseButton
-    && sunburstSvg
+    && luckyDraw
+    && drawStatus
     && confettiCanvas
     && nameListTextArea
     && removeNameFromListCheckbox
@@ -43,12 +45,13 @@ import SoundEffects from '@js/SoundEffects';
 
   const soundEffects = new SoundEffects();
   const MAX_REEL_ITEMS = 40;
-  const CONFETTI_COLORS = ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff'];
+  const CONFETTI_COLORS = ['#facc15', '#ffffff', '#4ade80', '#f87171', '#67e8f9'];
   let confettiAnimationId;
 
   /** Confeetti animation instance */
   const customConfetti = confetti.create(confettiCanvas, {
     resize: true,
+    disableForReducedMotion: true,
     useWorker: true
   });
 
@@ -74,7 +77,7 @@ import SoundEffects from '@js/SoundEffects';
     if (confettiAnimationId) {
       window.cancelAnimationFrame(confettiAnimationId);
     }
-    sunburstSvg.style.display = 'none';
+    luckyDraw.classList.remove('is-won');
   };
 
   /**  Function to be trigger before spinning */
@@ -82,16 +85,30 @@ import SoundEffects from '@js/SoundEffects';
     stopWinningAnimation();
     drawButton.disabled = true;
     settingsButton.disabled = true;
-    soundEffects.spin((MAX_REEL_ITEMS - 1) / 10);
+    drawStatus.textContent = 'กำลังสุ่มรายชื่อ';
+    drawButton.textContent = 'กำลังสุ่ม';
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      soundEffects.spin((MAX_REEL_ITEMS - 1) / 10);
+    }
   };
 
   /**  Functions to be trigger after spinning */
   const onSpinEnd = async () => {
     confettiAnimation();
-    sunburstSvg.style.display = 'block';
+    luckyDraw.classList.add('is-won');
+    drawStatus.textContent = 'ขอแสดงความยินดี';
+    drawButton.textContent = 'สุ่มคนต่อไป';
     await soundEffects.win();
     drawButton.disabled = false;
     settingsButton.disabled = false;
+  };
+
+  /** Function to be trigger after the name list is updated */
+  const onNameListChanged = () => {
+    stopWinningAnimation();
+    // eslint-disable-next-line no-use-before-define
+    drawStatus.textContent = `รายชื่อทั้งหมด ${slot.names.length} คน`;
+    drawButton.textContent = 'เริ่มสุ่ม';
   };
 
   /** Slot instance */
@@ -100,7 +117,7 @@ import SoundEffects from '@js/SoundEffects';
     maxReelItems: MAX_REEL_ITEMS,
     onSpinStart,
     onSpinEnd,
-    onNameListChanged: stopWinningAnimation
+    onNameListChanged
   });
 
   /** To open the setting page */
