@@ -1,0 +1,126 @@
+.report {
+  position: fixed;
+  z-index: $z-index-settings;
+  inset: 0;
+  display: none;
+  overflow: auto;
+  background-color: $color-white;
+  color: $color-text;
+
+  // Allow copying the table to a spreadsheet
+  * {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  :focus-visible {
+    outline-color: $color-navy;
+  }
+
+  &__content {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: clamp(24px, 5vw, 48px) $page-gutter;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  &__summary {
+    margin: 0.25rem 0 1.5rem;
+    font-size: 1.125rem;
+    color: $color-text-muted;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.125rem;
+
+    th,
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid $color-divider;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      border-bottom: 2px solid $color-navy;
+      color: $color-navy;
+      font-weight: 600;
+    }
+
+    th:first-child,
+    td:first-child {
+      width: 4.5rem;
+      overflow-wrap: normal;
+    }
+
+    td:nth-child(2) {
+      font-weight: 600;
+    }
+
+    td:last-child {
+      color: $color-text-muted;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    border-radius: 0.5rem;
+    background-color: $color-blue-pale;
+    font-size: 1.125rem;
+    text-align: center;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  // Author display rules win over the hidden attribute
+  [hidden] {
+    display: none;
+  }
+}
+
+@media print {
+  #app {
+    display: block;
+    overflow: visible;
+    background: none;
+
+    > :not(.report) {
+      display: none !important;
+    }
+  }
+
+  .report {
+    position: static;
+    overflow: visible;
+
+    &__content {
+      max-width: none;
+      padding: 0;
+    }
+
+    &__actions {
+      display: none;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+  }
+}

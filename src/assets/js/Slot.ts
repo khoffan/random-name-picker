@@ -8,7 +8,7 @@ interface SlotConfigurations {
   /** User configuration for callback function that runs before spinning reel */
   onSpinStart?: () => void;
   /** User configuration for callback function that runs after spinning reel */
-  onSpinEnd?: () => void;
+  onSpinEnd?: (winner: string) => void;
 
   /** User configuration for callback function that runs after user updates the name list */
   onNameListChanged?: () => void;
@@ -136,7 +136,7 @@ export default class Slot {
   }
 
   /**
-   * Restores a previous draw
+   * Sets the names in the draw while keeping removed winners
    * @param names  Names that are still in the draw
    * @param allNames  Names including removed winners
    */
@@ -275,7 +275,7 @@ export default class Slot {
     this.haveDisplayedName = true;
 
     if (this.onSpinEnd) {
-      this.onSpinEnd();
+      this.onSpinEnd(winner);
     }
     return true;
   }

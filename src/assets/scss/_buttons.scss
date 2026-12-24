@@ -41,6 +41,24 @@
   }
 }
 
+.text-button {
+  appearance: none;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: $color-red;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 .icon-button {
   appearance: none;
   display: flex;

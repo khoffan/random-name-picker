@@ -1,12 +1,6 @@
 .input-group {
   font-size: 1.125rem;
 
-  &--grow {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-
   &--2-column {
     display: flex;
     justify-content: space-between;
@@ -22,26 +16,87 @@
 }
 
 .input-label {
-  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
 .input-field {
   flex: 1;
   width: 100%;
-  min-height: 13.75rem;
-  padding: 0.875rem 1rem;
+  min-width: 0;
+  padding: 0.5rem 1rem;
   border: 1px solid $color-border;
   border-radius: 0.5rem;
   background-color: $color-input-background;
   color: $color-text;
   font-family: inherit;
   font-size: 1.0625rem;
-  line-height: 1.7;
-  resize: vertical;
 
   &::placeholder {
     color: $color-text-muted;
+  }
+}
+
+.input-hint {
+  margin: 0.5rem 0 0;
+  color: $color-text-muted;
+}
+
+.name-form__row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.names {
+  flex: 1 0 auto;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+  }
+
+  &__items {
+    max-height: 40vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+    counter-reset: name;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-top: 1px solid $color-divider;
+      font-size: 1.0625rem;
+      counter-increment: name;
+
+      &::before {
+        content: counter(name);
+        flex: none;
+        min-width: 2rem;
+        color: $color-text-muted;
+      }
+    }
+
+    span {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    // Keep the outline inside the scroll area
+    :focus-visible {
+      outline-offset: -3px;
+    }
   }
 }
 

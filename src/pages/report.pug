@@ -1,0 +1,21 @@
+#report.report(role="dialog" aria-modal="true" aria-labelledby="report-title")
+  .report__content
+    .report__brand
+      img.header__logo(src="~@images/logo.png" alt="")
+      .header__name องค์การบริหารส่วนจังหวัดสตูล
+    h2#report-title.settings__title รายงานผู้โชคดี
+    p#report-summary.report__summary
+
+    table#report-table.report__table
+      thead
+        tr
+          th(scope="col") ลำดับ
+          th(scope="col") รายชื่อ
+          th(scope="col") เวลาที่สุ่มได้
+      tbody#report-rows
+    p#report-empty.report__empty ยังไม่มีผู้โชคดี เมื่อสุ่มแล้วรายชื่อจะแสดงที่นี่
+
+    .report__actions
+      button#report-print.solid-button.solid-button--primary(type="button") พิมพ์รายงาน
+      button#report-close.solid-button.solid-button--outline(type="button") กลับไปหน้าสุ่ม
+      button#report-clear.text-button(type="button") ล้างรายงาน

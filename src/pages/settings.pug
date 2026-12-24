@@ -1,9 +1,18 @@
 #settings.settings
   #settings-panel.settings__panel
     h2.settings__title ตั้งค่า
-    .input-group.input-group--grow
-      label.input-label(for="name-list") รายชื่อ
-      textarea.input-field(placeholder="พิมพ์หรือวางรายชื่อ บรรทัดละ 1 ชื่อ" id="name-list")
+    form#name-form(autocomplete="off")
+      label.input-label(for="name-input") เพิ่มรายชื่อ
+      .name-form__row
+        input#name-input.input-field(type="text" placeholder="ชื่อ นามสกุล" aria-describedby="name-hint" enterkeyhint="done")
+        button.solid-button.solid-button--primary(type="submit") เพิ่ม
+      p#name-hint.input-hint คัดลอกหลายชื่อจาก Excel มาวางในช่องนี้ได้
+
+    .names
+      .names__header
+        h3#names-title.input-label(aria-live="polite")
+        button#names-clear.text-button(type="button") ลบทั้งหมด
+      ol#names-items.names__items(aria-labelledby="names-title")
 
     div
       label.input-group.input-group--2-column
@@ -13,5 +22,4 @@
         | เปิดเสียงประกอบ
         input.switch(type="checkbox" checked="true" id="enable-sound")
 
-    button#settings-save.solid-button.solid-button--primary(type="button") บันทึก
-    button#settings-close.solid-button.solid-button--outline(type="button") ปิดโดยไม่บันทึก
+    button#settings-close.solid-button.solid-button--primary(type="button") กลับไปหน้าสุ่ม
