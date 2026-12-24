@@ -47,6 +47,7 @@ import SoundEffects from '@js/SoundEffects';
 
   const soundEffects = new SoundEffects();
   const MAX_REEL_ITEMS = 40;
+  const STORAGE_KEY = 'random-name-picker';
   const CONFETTI_COLORS = ['#facc15', '#ffffff', '#4ade80', '#f87171', '#67e8f9'];
   let confettiAnimationId;
 
@@ -82,6 +83,22 @@ import SoundEffects from '@js/SoundEffects';
     luckyDraw.classList.remove('is-won');
   };
 
+  /** Saves the draw to this browser, so that it survives closing or refreshing the page */
+  const saveState = () => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        /* eslint-disable no-use-before-define */
+        names: slot.names,
+        allNames: slot.allNames,
+        removeWinner: slot.shouldRemoveWinnerFromNameList,
+        /* eslint-enable no-use-before-define */
+        mute: soundEffects.mute
+      }));
+    } catch (error) {
+      console.error('Unable to save the draw.', error);
+    }
+  };
+
   /**  Function to be trigger before spinning */
   const onSpinStart = () => {
     stopWinningAnimation();
@@ -97,6 +114,7 @@ import SoundEffects from '@js/SoundEffects';
 
   /**  Functions to be trigger after spinning */
   const onSpinEnd = async () => {
+    saveState();
     confettiAnimation();
     luckyDraw.classList.add('is-won');
     drawStatus.textContent = 'ขอแสดงความยินดี';
@@ -127,6 +145,24 @@ import SoundEffects from '@js/SoundEffects';
     onNameListChanged
   });
 
+  /** Restores the draw saved in this browser */
+  const restoreState = () => {
+    try {
+      const state = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? 'null');
+      if (!state) {
+        return;
+      }
+      slot.restoreNames(state.names, state.allNames);
+      slot.shouldRemoveWinnerFromNameList = state.removeWinner;
+      soundEffects.mute = state.mute;
+      resetButton.hidden = !slot.hasRemovedNames;
+    } catch (error) {
+      console.error('Unable to restore the draw.', error);
+    }
+  };
+
+  restoreState();
+
   /** To open the setting page */
   const onSettingsOpen = () => {
     nameListTextArea.value = slot.names.length ? slot.names.join('\n') : '';
@@ -156,6 +192,7 @@ import SoundEffects from '@js/SoundEffects';
     // eslint-disable-next-line no-alert
     if (window.confirm('นำชื่อผู้โชคดีที่ถูกตัดออกกลับมาทั้งหมดหรือไม่')) {
       slot.resetNames();
+      saveState();
       drawButton.focus();
     }
   });
@@ -191,6 +228,7 @@ import SoundEffects from '@js/SoundEffects';
     }
     slot.shouldRemoveWinnerFromNameList = removeNameFromListCheckbox.checked;
     soundEffects.mute = !enableSoundCheckbox.checked;
+    saveState();
     onSettingsClose();
   });
 

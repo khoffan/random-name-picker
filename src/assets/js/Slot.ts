@@ -130,6 +130,21 @@ export default class Slot {
     return this.nameList.length < this.fullNameList.length;
   }
 
+  /** Getter for the name list including removed winners */
+  get allNames(): string[] {
+    return this.fullNameList;
+  }
+
+  /**
+   * Restores a previous draw
+   * @param names  Names that are still in the draw
+   * @param allNames  Names including removed winners
+   */
+  public restoreNames(names: string[], allNames: string[]) {
+    this.names = names;
+    this.fullNameList = allNames;
+  }
+
   /** Puts all removed winners back to the name list */
   public resetNames() {
     this.names = this.fullNameList;
