@@ -6,20 +6,20 @@ Lucky draw name picker for Satun PAO (อบจ.สตูล), forked from icela
 
 ## Commands
 
-Node 24 (`.nvmrc`), Yarn 1.
+Node 24 (`.nvmrc`) and npm.
 
 ```bash
-yarn install
-yarn server       # API and built pages on port 3000 (app.js), needs ADMIN_PASSWORD in .env.local
-yarn start        # dev server on port 8888, proxies /api to yarn server
-yarn build        # production build into dist/
-yarn test         # API tests (app.test.js), one test: node --test --test-name-pattern="..." app.test.js
-yarn eslint src *.js *.ts --report-unused-disable-directives   # same check as CI
-yarn tsc --skipLibCheck   # type check only; without the flag, @types/ws in node_modules fails
+npm ci
+npm run server    # API and built pages on port 3000 (app.js), needs ADMIN_PASSWORD in .env.local
+npm start         # dev server on port 8888, proxies /api to npm run server
+npm run build     # production build into dist/
+npm test          # API tests (app.test.js), one test: node --test --test-name-pattern="..." app.test.js
+npx eslint src *.js *.ts --report-unused-disable-directives   # same check as CI
+npx tsc --skipLibCheck   # type check only; without the flag, @types/ws in node_modules fails
 ```
 
 - On a Windows checkout with CRLF line endings, ESLint reports `linebreak-style` on every line. Add `--rule "linebreak-style: off"` to see the real errors.
-- Only the API has tests. Check the pages in a browser against the built `dist/`, served by `yarn server`.
+- Only the API has tests. Check the pages in a browser against the built `dist/`, served by `npm run server`.
 - Commit messages must follow Conventional Commits (commitlint hook). The pre-commit hook runs ESLint/Prettier with autofix on staged `src/` files.
 
 ## Architecture
@@ -47,9 +47,9 @@ The draw must go on when the connection drops. `draw.ts` puts every winner in lo
 
 ## Deployment
 
-Plesk runs `app.js` with Passenger. Application root is the site folder, Document Root is its `dist` folder, startup file is `app.js`, and `ADMIN_PASSWORD` is a custom environment variable. There is no automatic deploy: `app.js` and `dist/` are uploaded by hand, then the app is restarted.
+Plesk runs `app.js` with Passenger. Application root is the site folder, Document Root is its `dist` folder, startup file is `app.js`, and `ADMIN_PASSWORD` is a custom environment variable. It pulls this repository from GitHub and runs `npm run deploy` on the server (Node.js > Deployment > Deployment Steps): install, build, then restart through `tmp/restart.txt`. A failing step stops the ones after it.
 
-- Never upload over or delete `data/` on the server, it holds the database. Back it up by downloading the file.
-- `yarn start` also empties `dist/` (`CleanWebpackPlugin` is in the base config). Run `yarn build` again before uploading.
+- Never delete `data/` on the server, it holds the database. Back it up by downloading the file.
+- `npm start` and `npm run build` empty `dist/` first (`CleanWebpackPlugin`), so the site is unavailable while the server builds. Do not deploy during an event.
 - `src/service-worker.js` only removes the service worker of earlier versions from returning browsers. Keep it at that URL, and do not register it.
-- Pushing a `v*` tag only creates a GitHub release from `CHANGELOG.md` (`yarn release` bumps the version and changelog).
+- Pushing a `v*` tag only creates a GitHub release from `CHANGELOG.md` (`npm run release` bumps the version and changelog).

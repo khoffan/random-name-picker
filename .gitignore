@@ -2,11 +2,10 @@
 node_modules
 
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
 /dist
 /data
+/tmp
 
 bundle-analyzer-plugin-report.html
 

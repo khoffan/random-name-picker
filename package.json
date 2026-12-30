@@ -8,6 +8,8 @@
     "start": "webpack serve --open --config webpack/webpack.dev.conf.js",
     "server": "node --watch --env-file-if-exists=.env.local app.js",
     "test": "node --test app.test.js",
+    "deploy": "npm ci --include=dev --no-audit --no-fund && npm run build && npm run restart-app",
+    "restart-app": "node -e \"fs.mkdirSync('tmp', { recursive: true }); fs.writeFileSync('tmp/restart.txt', String(Date.now()))\"",
     "first-release": "npx standard-version --commit-all --tag-prefix v --release-as 1.0.0 --infile CHANGELOG.md",
     "release": "npx standard-version --commit-all --tag-prefix v --infile CHANGELOG.md",
     "prepare": "husky install",

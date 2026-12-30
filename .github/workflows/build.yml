@@ -40,7 +40,7 @@ jobs:
         uses: ./.github/actions/setup
       - name: Run eslint checking
         run: |
-          yarn eslint src *.js *.ts --report-unused-disable-directives --format json --output-file $REPORT_PATH
+          npx eslint src *.js *.ts --report-unused-disable-directives --format json --output-file $REPORT_PATH
         env:
           REPORT_PATH: ${{ env.TEST_REPORT_ESLINT_FOLDER }}/${{ env.TEST_REPORT_ESLINT_FILENAME }}
       - name: Annotate lint result
@@ -72,10 +72,10 @@ jobs:
         uses: ./.github/actions/setup
       - name: Test
         run: |
-          yarn test
+          npm test
       - name: Build
         run: |
-          yarn build
+          npm run build
       - name: Archive build artifacts
         uses: actions/upload-artifact@v4
         with:
