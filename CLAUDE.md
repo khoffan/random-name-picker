@@ -10,43 +10,46 @@ Node 24 (`.nvmrc`), Yarn 1.
 
 ```bash
 yarn install
-yarn start        # dev server on port 8888, opens a browser
+yarn server       # API and built pages on port 3000 (app.js), needs ADMIN_PASSWORD in .env.local
+yarn start        # dev server on port 8888, proxies /api to yarn server
 yarn build        # production build into dist/
+yarn test         # API tests (app.test.js), one test: node --test --test-name-pattern="..." app.test.js
 yarn eslint src *.js *.ts --report-unused-disable-directives   # same check as CI
 yarn tsc --skipLibCheck   # type check only; without the flag, @types/ws in node_modules fails
 ```
 
 - On a Windows checkout with CRLF line endings, ESLint reports `linebreak-style` on every line. Add `--rule "linebreak-style: off"` to see the real errors.
-- There is no test suite. Check behaviour in a browser against the built `dist/`.
+- Only the API has tests. Check the pages in a browser against the built `dist/`, served by `yarn server`.
 - Commit messages must follow Conventional Commits (commitlint hook). The pre-commit hook runs ESLint/Prettier with autofix on staged `src/` files.
 
 ## Architecture
 
-A static single page with no backend or framework: Pug + SCSS + TypeScript, bundled by webpack (`webpack/webpack.{base,dev,prod}.conf.js`).
+Static pages (Pug + SCSS + TypeScript, webpack, no framework) and one Node service with SQLite. The site has two parts: preparing events (`/manage`, `/manage/:id`) and using them (`/`, `/draw/:id`, `/report/:id`), behind one shared password (`/login`).
 
-- **Markup:** `src/index.pug` includes everything in `src/pages/`. Settings and report are not routes: they are overlays in the same document, toggled through `style.display`.
-- **`src/assets/js/app.ts`** owns all DOM wiring, the winners list and persistence. It looks up every element by ID at the top and **exits before attaching any handler if one is missing**, so an ID renamed or removed in Pug must be changed there too.
-- **`src/assets/js/Slot.ts`** owns the name lists, winner selection and reel animation, and reports back through the `onSpinStart`, `onSpinEnd(winner)` and `onNameListChanged` callbacks.
+- **`app.js`** is the whole server: login, API, database schema and page routes. It only uses Node built-ins (`node:http`, `node:sqlite`), so nothing has to be installed on the server. The database is `data/random-name.db` (`DB_FILE` overrides it).
+- **Pages:** each `src/pages/<page>.pug` extends `src/layout.pug` and is paired with `src/assets/js/pages/<page>.ts`. `app.ts` picks the script by `body[data-page]`; all pages share one bundle. A new page has to be added to `PAGES` in `webpack.base.conf.js`, `PAGES` in `app.js`, the rewrites in `webpack.dev.conf.js` and `app.ts`.
+- **`src/assets/js/Slot.ts`** picks the winner in the browser and animates the reel. It changes its own copy of the names; the server marks the name as removed when the winner is saved.
 - **`src/assets/js/SoundEffects.ts`** synthesises sounds with AudioContext; there are no audio files.
 
-### Name lists and saved state
+### Saving winners
 
-`Slot` keeps two lists: `names` (still in the draw) and `allNames` (also includes removed winners, used by "นำชื่อกลับมาทั้งหมด"). Assigning `slot.names` **resets both**. To change the draw without losing removed winners, use `slot.restoreNames(names, allNames)`, as `updateNames` in `app.ts` does.
+The draw must go on when the connection drops. `draw.ts` puts every winner in localStorage (`pending-winners-<event id>`) before sending it, and retries until the server has it. `POST winners` therefore has to stay safe to repeat: the unique key (event, time, name) ignores a winner that is already saved.
 
-`saveState` overwrites one localStorage key, `random-name-picker`, with `{ names, allNames, removeWinner, mute, winners }`. Browsers in use already hold this data, so `restoreState` needs a fallback for any new field (see `winners ?? []`). `winners` is the draw history for the report and the list beside the slot; restoring or deleting names deliberately leaves it alone.
+`winners` holds copies of the name and prize, so deleting names or prizes does not change past results.
 
-State is saved when a spin ends, not when it starts, so refreshing mid-spin discards that draw.
+`manage.ts` offers to import the `random-name-picker` localStorage key, which is where versions without a server kept the draw.
 
 ### Environment and CSP
 
 - `.env` is committed and holds only public values. `APP_*` variables fill `%APP_...%` placeholders in the Pug templates at build time. `APP_DOMAIN` must stay the production domain, because it goes into the canonical and Open Graph URLs.
+- `ADMIN_PASSWORD` is a secret: set it in Plesk, or in the ignored `.env.local` for development. Never prefix a secret with `APP_`, those values are built into the public bundle.
 - `src/partials/csp.pug` sets a strict CSP. Any new external script, font or API origin must be added there or the browser blocks it.
 
 ## Deployment
 
-There is no automatic deploy: the contents of `dist/` are uploaded by hand to Plesk, whose Document Root is the site's `dist` folder.
+Plesk runs `app.js` with Passenger. Application root is the site folder, Document Root is its `dist` folder, startup file is `app.js`, and `ADMIN_PASSWORD` is a custom environment variable. There is no automatic deploy: `app.js` and `dist/` are uploaded by hand, then the app is restarted.
 
+- Never upload over or delete `data/` on the server, it holds the database. Back it up by downloading the file.
 - `yarn start` also empties `dist/` (`CleanWebpackPlugin` is in the base config). Run `yarn build` again before uploading.
-- The production build generates a Workbox service worker with `skipWaiting: false`, so returning visitors keep the old version until every tab of the site is closed.
-- Cloudflare caches `/service-worker.js` for 4 hours. Purge that URL after each upload.
+- `src/service-worker.js` only removes the service worker of earlier versions from returning browsers. Keep it at that URL, and do not register it.
 - Pushing a `v*` tag only creates a GitHub release from `CHANGELOG.md` (`yarn release` bumps the version and changelog).

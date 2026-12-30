@@ -36,6 +36,18 @@ module.exports = merge(baseWebpackConfig, {
     host: '0.0.0.0',
     port: 8888,
     watchFiles: ['src/**/*'],
+    // The API is served by app.js (yarn server)
+    proxy: [{ context: ['/api'], target: 'http://localhost:3000' }],
+    // Keep in step with PAGES in app.js
+    historyApiFallback: {
+      rewrites: [
+        { from: /^\/login\/?$/, to: '/login.html' },
+        { from: /^\/manage\/?$/, to: '/manage.html' },
+        { from: /^\/manage\/\d+\/?$/, to: '/event.html' },
+        { from: /^\/draw\/\d+\/?$/, to: '/draw.html' },
+        { from: /^\/report\/\d+\/?$/, to: '/report.html' }
+      ]
+    },
     client: {
       overlay: {
         warnings: false,

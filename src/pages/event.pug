@@ -1,0 +1,46 @@
+extends ../layout.pug
+
+block page
+  - var page = 'event', section = 'manage', pageTitle = 'ตั้งค่างาน'
+
+block content
+  main.page
+    .page__content
+      a.page__back(href="/manage") กลับไปรายการงาน
+      h1.page__title ตั้งค่างาน
+      label.input-label(for="event-name") ชื่องาน
+      .form-row
+        input#event-name.input-field(type="text" maxlength="200" autocomplete="off")
+
+      section.page__section
+        h2#prizes-title.page__subtitle รางวัล
+        form#prize-form.form-row(autocomplete="off")
+          input#prize-name.input-field(type="text" placeholder="เช่น รางวัลที่ 1" aria-label="ชื่อรางวัล" maxlength="200" required)
+          input#prize-quantity.input-field.input-field--number(type="number" value="1" min="1" max="20000" aria-label="จำนวนคนที่ได้รางวัล" required)
+          span.form-row__unit คน
+          button.solid-button.solid-button--primary(type="submit") เพิ่ม
+        p.input-hint ถ้าไม่แยกรางวัล ข้ามส่วนนี้ได้
+        ol#prizes-items.items(aria-labelledby="prizes-title")
+
+      section.page__section
+        .items-header
+          h2#names-title.page__subtitle(aria-live="polite") รายชื่อ
+          button#names-clear.text-button(type="button" hidden) ลบทั้งหมด
+        form#name-form.form-row(autocomplete="off")
+          input#name-input.input-field(type="text" placeholder="ชื่อ นามสกุล" aria-label="เพิ่มรายชื่อ" aria-describedby="name-hint" enterkeyhint="done")
+          button.solid-button.solid-button--primary(type="submit") เพิ่ม
+        p#name-hint.input-hint คัดลอกหลายชื่อจาก Excel มาวางในช่องนี้ได้
+        ol#names-items.items.items--scroll(aria-labelledby="names-title")
+
+      section.page__section
+        h2.page__subtitle การสุ่ม
+        label.input-group.input-group--2-column
+          | คนที่ได้รางวัลแล้วไม่ต้องสุ่มอีก
+          input#remove-winner.switch(type="checkbox")
+        #results(hidden)
+          p#results-summary
+          button#restore-button.solid-button.solid-button--outline(type="button") นำผู้โชคดีกลับเข้ารายชื่อ
+          button#results-clear.text-button(type="button") ล้างผลการสุ่มทั้งหมด
+
+      .page__actions
+        a#draw-link.solid-button(href="/") ไปหน้าสุ่ม

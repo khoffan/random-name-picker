@@ -1,0 +1,14 @@
+extends ../layout.pug
+
+block page
+  - var page = 'login', section = '', pageTitle = 'เข้าสู่ระบบ'
+
+block content
+  main.page
+    form#login-form.page__content.page__content--narrow
+      h1.page__title เข้าสู่ระบบ
+      label.input-label(for="password") รหัสผ่าน
+      .form-row
+        input#password.input-field(type="password" autocomplete="current-password" required autofocus)
+        button.solid-button.solid-button--primary(type="submit") เข้าสู่ระบบ
+      p#login-error.input-error(role="alert")

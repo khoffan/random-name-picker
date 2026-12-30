@@ -79,7 +79,10 @@
       },
     },
     {
-      "files": ["webpack/**/*.js", "scripts/**/*.js"],
+      "files": ["webpack/**/*.js", "scripts/**/*.js", "app.js", "app.test.js"],
+      "parserOptions": {
+        "ecmaVersion": 2022
+      },
       "env":{
         "node": true
       },
@@ -88,6 +91,7 @@
         "airbnb-base"
       ],
       "settings": {
+        "import/core-modules": ["node:sqlite"],
         "import/resolver": [
           "node"
         ]

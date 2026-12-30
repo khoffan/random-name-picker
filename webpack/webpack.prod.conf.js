@@ -7,7 +7,6 @@ const cssnano = require('cssnano');
 const autoprefixer = require('autoprefixer');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
-const WorkboxPlugin = require('workbox-webpack-plugin');
 const baseWebpackConfig = require('./webpack.base.conf');
 const getClientEnvironment = require('./utils/env');
 
@@ -41,10 +40,6 @@ module.exports = merge(baseWebpackConfig, {
     new Webpack.optimize.ModuleConcatenationPlugin(),
     new MiniCssExtractPlugin({
       filename: 'assets/css/[name].[chunkhash:8].css'
-    }),
-    new WorkboxPlugin.GenerateSW({
-      clientsClaim: false,
-      skipWaiting: false
     }),
     new BundleAnalyzerPlugin({
       analyzerMode: 'static',

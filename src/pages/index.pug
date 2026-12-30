@@ -1,0 +1,13 @@
+extends ../layout.pug
+
+block page
+  - var page = 'index', section = 'use', pageTitle = 'สุ่มรางวัล'
+
+block content
+  main.page
+    .page__content
+      h1.page__title เลือกงานที่จะสุ่ม
+      ul#events-items.events
+      #events-empty.page__empty(hidden)
+        p ยังไม่มีงาน สร้างงานและใส่รายชื่อก่อนเริ่มสุ่ม
+        a.solid-button.solid-button--primary(href="/manage") สร้างงาน

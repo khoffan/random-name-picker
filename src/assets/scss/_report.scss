@@ -1,33 +1,16 @@
 .report {
-  position: fixed;
-  z-index: $z-index-settings;
-  inset: 0;
-  display: none;
-  overflow: auto;
-  background-color: $color-white;
-  color: $color-text;
-
-  // Allow copying the table to a spreadsheet
-  * {
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
-  :focus-visible {
-    outline-color: $color-navy;
-  }
-
-  &__content {
-    max-width: 56rem;
-    margin: 0 auto;
-    padding: clamp(24px, 5vw, 48px) $page-gutter;
-  }
-
   &__brand {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
+  }
+
+  &__event {
+    margin: 0.25rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   &__summary {
@@ -71,28 +54,6 @@
       font-variant-numeric: tabular-nums;
     }
   }
-
-  &__empty {
-    margin: 0;
-    padding: 2.5rem 1rem;
-    border-radius: 0.5rem;
-    background-color: $color-blue-pale;
-    font-size: 1.125rem;
-    text-align: center;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-
-  // Author display rules win over the hidden attribute
-  [hidden] {
-    display: none;
-  }
 }
 
 @media print {
@@ -101,22 +62,18 @@
     overflow: visible;
     background: none;
 
-    > :not(.report) {
+    > :not(.report),
+    .page__actions {
       display: none !important;
     }
   }
 
   .report {
-    position: static;
-    overflow: visible;
+    border: 0;
 
-    &__content {
+    .page__content {
       max-width: none;
       padding: 0;
-    }
-
-    &__actions {
-      display: none;
     }
 
     tr {

@@ -4,12 +4,16 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const HtmlVariablesPlugin = require('html-variables-plugin');
 
+const PAGES = ['index', 'login', 'manage', 'event', 'draw', 'report'];
+
 module.exports = {
   entry: {
     app: path.resolve(__dirname, '../src/index.ts')
   },
   output: {
     path: path.join(__dirname, '../dist'),
+    // Pages such as /draw/1 are nested, so relative paths would not work
+    publicPath: '/',
     filename: 'assets/js/[name].js',
     assetModuleFilename: 'assets/[name].[hash:8][ext]'
   },
@@ -40,16 +44,18 @@ module.exports = {
           globOptions: { ignore: ['**/.DS_Store'] }
         },
         { from: path.resolve(__dirname, '../src/assets/images/favicon.ico'), to: 'assets/images/favicon.ico' },
-        { from: path.resolve(__dirname, '../src/manifest.json'), to: 'manifest.json' }
+        { from: path.resolve(__dirname, '../src/manifest.json'), to: 'manifest.json' },
+        { from: path.resolve(__dirname, '../src/service-worker.js'), to: 'service-worker.js' }
       ]
     }),
-    new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, '../src/index.pug'),
+    ...PAGES.map((page) => new HtmlWebpackPlugin({
+      filename: `${page}.html`,
+      template: path.resolve(__dirname, `../src/pages/${page}.pug`),
       minify: {
         removeComments: true,
         collapseWhitespace: true
       }
-    }),
+    })),
     new HtmlVariablesPlugin(process.env)
   ],
   resolve: {

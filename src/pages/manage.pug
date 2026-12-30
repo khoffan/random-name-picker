@@ -1,0 +1,23 @@
+extends ../layout.pug
+
+block page
+  - var page = 'manage', section = 'manage', pageTitle = 'สร้างและจัดการงาน'
+
+block content
+  main.page
+    .page__content
+      h1.page__title สร้างและจัดการงาน
+
+      #import.page__notice(hidden)
+        p#import-text
+        button#import-button.solid-button.solid-button--primary(type="button") นำเข้าเป็นงานใหม่
+
+      form#event-form(autocomplete="off")
+        label.input-label(for="event-name") สร้างงานใหม่
+        .form-row
+          input#event-name.input-field(type="text" placeholder="เช่น งานปีใหม่ 2570" maxlength="200" required)
+          button.solid-button.solid-button--primary(type="submit") สร้างงาน
+
+      h2.page__subtitle งานที่มีอยู่
+      ul#events-items.events
+      p#events-empty.page__empty(hidden) ยังไม่มีงาน

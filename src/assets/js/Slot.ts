@@ -19,9 +19,6 @@ export default class Slot {
   /** List of names to draw from */
   private nameList: string[];
 
-  /** The name list as it was set, including winners that are removed from nameList */
-  private fullNameList: string[];
-
   /** Whether there is already a name (first of the list, or previous winner) displayed in reel */
   private haveDisplayedName: boolean;
 
@@ -65,7 +62,6 @@ export default class Slot {
     }: SlotConfigurations
   ) {
     this.nameList = [];
-    this.fullNameList = [];
     this.haveDisplayedName = false;
     this.reelContainer = document.querySelector(reelContainerSelector);
     this.maxReelItems = maxReelItems;
@@ -99,7 +95,6 @@ export default class Slot {
    */
   set names(names: string[]) {
     this.nameList = names;
-    this.fullNameList = [...names];
 
     const reelItemsToRemove = this.reelContainer?.children
       ? Array.from(this.reelContainer.children)
@@ -123,31 +118,6 @@ export default class Slot {
   /** Getter for name list */
   get names(): string[] {
     return this.nameList;
-  }
-
-  /** Whether any winner has been removed from the name list */
-  get hasRemovedNames(): boolean {
-    return this.nameList.length < this.fullNameList.length;
-  }
-
-  /** Getter for the name list including removed winners */
-  get allNames(): string[] {
-    return this.fullNameList;
-  }
-
-  /**
-   * Sets the names in the draw while keeping removed winners
-   * @param names  Names that are still in the draw
-   * @param allNames  Names including removed winners
-   */
-  public restoreNames(names: string[], allNames: string[]) {
-    this.names = names;
-    this.fullNameList = allNames;
-  }
-
-  /** Puts all removed winners back to the name list */
-  public resetNames() {
-    this.names = this.fullNameList;
   }
 
   /**

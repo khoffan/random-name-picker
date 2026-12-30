@@ -38,8 +38,13 @@ yarn install
 ```
 
 ### Start development server
-To start the development server:
+Create `.env.local` with a password of at least 8 characters:
+```
+ADMIN_PASSWORD=...
+```
+Then run the API and the development server in two terminals:
 ```bash
+yarn server
 yarn start
 ```
 
@@ -52,7 +57,7 @@ All the build files can be found in `/dist` folder.
 
 ## General Guidance on Deployment
 
-This app works fine under common static web hosting choices. Here's a general outline of the steps you can follow:
+This app needs a host that runs Node.js 24 or above. Upload `app.js` and `dist`, set the `ADMIN_PASSWORD` environment variable and use `app.js` as the startup file. The SQLite database is created in `data`. Here's a general outline of the steps you can follow:
 
 1. Set up your CI/CD pipeline to use Node.js and arn images. (If you prefer not to use a CI/CD pipeline, make sure you have both Node.js and Yarn installed on your machine.)
 
@@ -60,4 +65,4 @@ This app works fine under common static web hosting choices. Here's a general ou
 
 3. Next, you'll need to build the project. Use the command `yarn build` to initiate the build process. This command will compile and bundle the source code, generating the assets required for hosting.
 
-4. Once the build process is complete, you'll need to copy all the generated assets located under the `/dist` directory. The specific command to accomplish this may vary depending on the CI/CD tool and OS you're using. Typically, you'll need to include a step in your pipeline that copies the contents of the `/dist` directory to a storage accessible by your chosen static web hosting service.
+4. Once the build process is complete, you'll need to copy all the generated assets located under the `/dist` directory. The specific command to accomplish this may vary depending on the CI/CD tool and OS you're using. Typically, you'll need to include a step in your pipeline that copies the contents of the `/dist` directory to the server next to `app.js`, then restart the app.

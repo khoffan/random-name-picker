@@ -1,0 +1,14 @@
+header.header
+  .header__brand
+    img.header__logo(src="~@images/logo.png" alt="ตราองค์การบริหารส่วนจังหวัดสตูล")
+    div
+      .header__name องค์การบริหารส่วนจังหวัดสตูล
+      .header__name-en(lang="en") Satun Provincial Administrative Organization
+  .header__controls
+    block controls
+      if section
+        button#logout-button.text-button(type="button") ออกจากระบบ
+if section
+  nav.nav(aria-label="เมนูหลัก")
+    a.nav__link(href="/" aria-current=(section === 'use' ? 'page' : false)) สุ่มรางวัล
+    a.nav__link(href="/manage" aria-current=(section === 'manage' ? 'page' : false)) สร้างและจัดการงาน

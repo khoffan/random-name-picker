@@ -1,0 +1,34 @@
+extends ../layout.pug
+
+block page
+  - var page = 'draw', section = '', pageTitle = 'สุ่มรายชื่อ'
+
+block controls
+  a.header__link(href="/") เลือกงานอื่น
+  a#report-link.header__link(href="/") รายงาน
+  button#sound-button.icon-button(type="button" aria-label="เสียงประกอบ" title="เสียงประกอบ" aria-pressed="true")
+    +svg-icon(svg-icon-name='sound')
+  button#fullscreen-button.icon-button(type="button" aria-label="เต็มจอ" title="เต็มจอ")
+    +svg-icon(svg-icon-name='fullscreen')
+
+block content
+  main#lucky-draw.main
+    canvas#confetti-canvas.confetti
+
+    p#event-name.event-name
+    h1.title
+      | สุ่มรายชื่อ
+      span ผู้โชคดี
+    p#draw-status.status(aria-live="polite") กำลังโหลดรายชื่อ
+    select#prize-select.prize-select(aria-label="รางวัลที่จะสุ่ม" hidden)
+
+    .slot
+      .slot__window
+        #reel.reel
+
+    button#draw-button.solid-button.draw-button(type="button" disabled) เริ่มสุ่ม
+    p#save-status.save-status(role="alert")
+
+    section#winners.winners(aria-labelledby="winners-title" hidden)
+      h2#winners-title.winners__title
+      ol#winners-items.winners__items

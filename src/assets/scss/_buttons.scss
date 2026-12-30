@@ -10,7 +10,13 @@
   font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
 
   &:hover {
     background-color: $color-yellow-light;
@@ -82,17 +88,9 @@
     background-color: $color-blue-light;
   }
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.icon-button--primary {
-  background-color: $color-navy;
-  color: $color-white;
-
-  &:hover {
-    background-color: $color-navy-dark;
+  &[hidden],
+  &[aria-pressed='true'] .sound-off,
+  &[aria-pressed='false'] .sound-on {
+    display: none;
   }
 }

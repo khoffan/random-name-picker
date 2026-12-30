@@ -1,7 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap');
 
-*:not(input, textarea, select) {
+// Text of the other pages can be copied
+.header,
+.main {
   -webkit-user-select: none;
+  user-select: none;
   -webkit-touch-callout: none;
 }
 
@@ -41,7 +44,8 @@ body {
 
 // Yellow is not visible on white
 .header,
-.settings {
+.nav,
+.page {
   :focus-visible {
     outline-color: $color-navy;
   }
@@ -68,6 +72,24 @@ body {
   &__controls {
     flex: none;
     gap: 0.5rem;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    color: $color-navy;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+  }
+
+  // Leave room for the controls
+  @media #{$mobile} {
+    &__name-en,
+    [data-page='draw'] &__name {
+      display: none;
+    }
   }
 
   &__logo {

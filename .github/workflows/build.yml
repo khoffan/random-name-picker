@@ -70,6 +70,9 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
+      - name: Test
+        run: |
+          yarn test
       - name: Build
         run: |
           yarn build
